@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-08
+
 ### Added
 
 - The smartCONTROL prices of smartENERGY (Austria), from the public smartENERGY API (no
@@ -27,4 +29,5 @@ the notes of the version's GitHub Release.
 - A "Refresh the prices now" action, and texts in English, French, German and Spanish.
   Requires Gladys 5.3.0 or later.
 
-[Unreleased]: https://github.com/guim31/gladys-smartenergy/commits/main
+[Unreleased]: https://github.com/guim31/gladys-smartenergy/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/guim31/gladys-smartenergy/releases/tag/v1.0.0
