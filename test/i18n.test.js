@@ -114,7 +114,13 @@ test('the name is the brand, the same in every language', () => {
 });
 
 test('the fixed texts of the code have the four languages', () => {
-  const longTexts = new Set(['noPrices', 'initFailed', 'unreachable', 'noPriceToday']);
+  const longTexts = new Set([
+    'noPrices',
+    'initFailed',
+    'unreachable',
+    'noPriceToday',
+    'unreachableNoPrice',
+  ]);
   const captions = new Set(['tariffVat', 'tariffNoVat']);
   const found = Object.entries(TEXT).flatMap(([key, value]) =>
     problems(

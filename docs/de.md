@@ -108,8 +108,9 @@ Die Integration füllt einen Preiskalender, `smartenergy-smartcontrol` (Viertels
 API-Preis brutto), und bringt eine Vertragsvorlage mit, **smartENERGY smartCONTROL**. Lege
 auf deinem Stromzähler in Gladys einen Vertrag aus dieser Vorlage an: Gladys berechnet dann
 die Kosten deines Verbrauchs mit dem Preis jeder Stunde, plus Abwicklungsgebühr (Standard
-0,0144 €/kWh) und Grundpauschale (Standard 2,99 € pro Monat), beide änderbar. Ein Preis in
-der Vorlage hängt nicht von der Konfiguration des Geräts ab.
+0,0144 €/kWh) und Grundpauschale (Standard 2,99 € pro Monat), beide änderbar. Die Einstellungen
+des Geräts (MwSt., Aufschlag) gelten nicht für den Vertrag: Er nutzt den Bruttopreis des
+Kalenders plus die Gebühren der Vorlage.
 
 Eine Stunde ohne bekannten Preis (Integration tagelang gestoppt) wird mit dem Ersatzpreis des
 Vertrags bepreist (Standard 0,30 €/kWh brutto, ohne Abwicklungsgebühr).
@@ -133,7 +134,8 @@ N: 1 bis 6, 8, 10 oder 12. Variablen: Preis der Stunde, ihr Rang, Beginn und End
 ### Der Preis fällt unter eine Schwelle
 
 Löst zu Beginn einer Stunde aus, deren Preis unter der Schwelle liegt, wenn die Stunde davor
-es nicht tat: einmal pro günstiger Phase. Wähle die Schwelle: 0 ct/kWh (negative Preise) bis
+es nicht tat: einmal pro günstiger Phase. Wähle die Schwelle: 0 ct/kWh (der konfigurierte Preis inklusive
+Aufschlag unter null) bis
 50 ct/kWh in Schritten von 5. Variablen: Preis der Stunde, Beginn und das Ende der günstigen
 Phase, soweit die bekannten Preise es sagen. Anders als eine Bedingung auf der Funktion
 **Aktueller Strompreis** sagt er, wie lange die Phase dauert, und funktioniert ohne das
@@ -192,6 +194,9 @@ Stunden.
 - Keine Anmeldung: kein Verbrauch von smartENERGY, keine persönlichen Preise.
 - Die Auslöser betrachten nur den aktuellen Tag: Ein günstigster Block reicht nie über
   Mitternacht.
+- Am Tag der Zeitumstellung im Herbst erscheint 02:00 zweimal in den angezeigten Stunden.
+- Ein Preisrückgang um 00:00 wird nur erkannt, wenn die Integration vor Mitternacht lief
+  (die API liefert keinen vergangenen Tag).
 - Nur lesend: Die Integration steuert selbst nichts.
 - Die Funktionsnamen werden beim Hinzufügen des Geräts festgelegt; eine spätere Änderung der
   Sprache benennt sie nicht um.

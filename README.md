@@ -21,8 +21,8 @@ feedback welcome.
 - **Dashboard widget** "Electricity prices": tiles for now, next hour and today's average, a
   step chart of today and tomorrow with the minimum and maximum marked, the cheapest hours
   and the market price.
-- **Scene triggers**: "Cheapest hours of the day begin" (the cheapest run of 1 to 8
-  consecutive hours), "One of the cheapest hours begins" (each of the N cheapest hours) and
+- **Scene triggers**: "Cheapest hours of the day begin" (the cheapest run of 1 to 6 or
+  8 consecutive hours), "One of the cheapest hours begins" (each of the N cheapest hours) and
   "The price drops below a threshold" (0 to 50 ct/kWh, with the end of the cheap run).
 - **Energy contract** (Gladys 5.3): a quarter-hour price calendar fed by the integration and
   a "smartENERGY smartCONTROL" contract template (price of each hour + handling fee +

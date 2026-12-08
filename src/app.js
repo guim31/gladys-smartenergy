@@ -27,6 +27,7 @@ const logger = createLogger({ name: 'smartenergy' });
 
 const MINUTE = 60 * 1000;
 const CALENDAR_RETRY_MS = 15 * MINUTE;
+const UNREACHABLE_AFTER = 3;
 // A value that does not change (the average price of the day) is sent again
 // every 6 hours: without a recent value, Gladys shows "no recent value".
 export const HEARTBEAT_MS = 6 * 60 * MINUTE;
@@ -118,7 +119,15 @@ export function createApp(gladys, options = {}) {
       }
     } catch (err) {
       issues.fail('api', `smartENERGY refresh failed (${err.message}), last known prices kept`);
-      await setStatus(false, TEXT.unreachable);
+      // Prices are known a day ahead: one missed hourly read changes nothing
+      // the user sees. Red only after three failures in a row (about 35
+      // minutes), or at once when the current hour has no price.
+      const snapshot = market.snapshot(config);
+      if (!snapshot.current) {
+        await setStatus(false, TEXT.unreachableNoPrice);
+      } else if (market.failures >= UNREACHABLE_AFTER) {
+        await setStatus(false, TEXT.unreachable);
+      }
       if (rethrow) {
         throw err;
       }

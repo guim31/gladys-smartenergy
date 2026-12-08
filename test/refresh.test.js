@@ -83,6 +83,7 @@ test('an error of the API is a failure, and the action says it in red', async ()
   await world.gladys.connect();
   assert.equal(world.gladys.fake.connectionStatus.connected, false);
   assert.equal(last(world.gladys, FEATURE.PRICE_NOW), undefined);
+  assert.match(world.gladys.fake.connectionStatus.message.fr, /aucun prix n'est connu/);
   const ack = await world.gladys.fake.action('refresh');
   assert.equal(ack.success, false);
   assert.match(ack.error.fr, /smartENERGY est injoignable \(smartENERGY answered HTTP 500\)/);
@@ -97,14 +98,17 @@ test('a failure keeps the known prices and retries after 5, 10, 20 minutes', asy
   await runFor(world, 60);
   const attempts = () => world.api.count();
   assert.equal(attempts(), 2);
-  assert.equal(world.gladys.fake.connectionStatus.connected, false);
-  assert.match(world.gladys.fake.connectionStatus.message.en, /last known prices/);
+  // One missed read: the known prices hold, no red status yet.
+  assert.deepEqual(world.gladys.fake.connectionStatus, { connected: true });
   await runFor(world, 4);
   assert.equal(attempts(), 2);
   await runFor(world, 1);
   assert.equal(attempts(), 3);
   await runFor(world, 10);
   assert.equal(attempts(), 4);
+  // The third failure in a row says it.
+  assert.equal(world.gladys.fake.connectionStatus.connected, false);
+  assert.match(world.gladys.fake.connectionStatus.message.en, /last known prices/);
   // The hour changed meanwhile: the current price follows the known data.
   assert.notEqual(last(world.gladys, FEATURE.PRICE_NOW), price);
   assert.equal(last(world.gladys, FEATURE.PRICE_NOW), 0.26334);

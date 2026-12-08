@@ -141,6 +141,12 @@ export const TEXT = {
     de: 'smartENERGY ist nicht erreichbar: Die zuletzt bekannten Preise bleiben in Gebrauch.',
     es: 'No se puede acceder a smartENERGY: se siguen usando los últimos precios conocidos.',
   },
+  unreachableNoPrice: {
+    en: 'smartENERGY cannot be reached, and no price is known for the current hour.',
+    fr: "smartENERGY est injoignable, et aucun prix n'est connu pour l'heure en cours.",
+    de: 'smartENERGY ist nicht erreichbar, und für die aktuelle Stunde ist kein Preis bekannt.',
+    es: 'No se puede acceder a smartENERGY y no se conoce ningún precio para la hora actual.',
+  },
   noPriceToday: {
     en: 'smartENERGY answers, but publishes no price for today yet.',
     fr: "smartENERGY répond, mais ne publie encore aucun prix pour aujourd'hui.",

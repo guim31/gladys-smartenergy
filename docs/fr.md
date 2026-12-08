@@ -108,7 +108,8 @@ prix de l'API TTC), et apporte un modèle de contrat, **smartENERGY smartCONTROL
 compteur électrique dans Gladys, créez un contrat à partir de ce modèle : Gladys calcule
 alors le coût de votre consommation au prix de chaque heure, plus les frais de traitement
 (0,0144 €/kWh par défaut) et le forfait mensuel (2,99 € par défaut), tous deux modifiables.
-Un prix saisi dans le modèle ne dépend pas de la configuration de l'appareil.
+Les réglages de l'appareil (TVA, supplément) ne s'appliquent pas au contrat : il utilise le
+prix TTC du calendrier plus les frais du modèle.
 
 Une heure sans prix connu (intégration arrêtée plusieurs jours) est chiffrée au prix de repli
 du contrat (0,30 €/kWh par défaut, TTC, hors frais de traitement).
@@ -134,7 +135,7 @@ début et de fin.
 
 Se déclenche au début d'une heure dont le prix est sous le seuil quand l'heure précédente ne
 l'était pas : une fois par période bon marché. Choisissez le seuil : de 0 ct/kWh (prix
-négatifs) à 50 ct/kWh par pas de 5. Variables : prix de l'heure, heure de début, et fin de la
+configuré, supplément compris, sous zéro) à 50 ct/kWh par pas de 5. Variables : prix de l'heure, heure de début, et fin de la
 période bon marché d'après les prix connus. Contrairement à une condition sur la
 fonctionnalité **Prix actuel**, il dit combien de temps dure la période, et il fonctionne
 sans l'appareil.
@@ -190,6 +191,9 @@ Les états ne sont publiés que lorsqu'ils changent, plus un rappel toutes les 6
 - Pas de connexion au compte : ni consommation venant de smartENERGY, ni prix personnels.
 - Les déclencheurs ne regardent que la journée en cours : une plage la moins chère ne
   chevauche jamais minuit.
+- Le jour du passage à l'heure d'hiver, 02:00 apparaît deux fois dans les heures affichées.
+- Une baisse à minuit n'est vue que si l'intégration tournait avant minuit (l'API ne sert
+  aucun jour passé).
 - Lecture seule : l'intégration ne pilote rien elle-même.
 - Les noms des fonctionnalités sont fixés à l'ajout de l'appareil ; changer la langue ensuite
   ne les renomme pas.

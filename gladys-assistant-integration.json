@@ -481,10 +481,10 @@
             "es": "Umbral"
           },
           "description": {
-            "en": "Compared with the price set in the configuration (with or without VAT). 0 ct: negative prices.",
-            "fr": "Comparé au prix choisi dans la configuration (avec ou sans TVA). 0 ct : prix négatifs.",
-            "de": "Verglichen mit dem in der Konfiguration gewählten Preis (mit oder ohne MwSt.). 0 ct: negative Preise.",
-            "es": "Comparado con el precio elegido en la configuración (con o sin IVA). 0 ct: precios negativos."
+            "en": "Compared with the configured price (surcharge included, with or without VAT). 0 ct: that price below zero.",
+            "fr": "Comparé au prix configuré (supplément compris, avec ou sans TVA). 0 ct : ce prix sous zéro.",
+            "de": "Verglichen mit dem konfigurierten Preis (inklusive Aufschlag, mit oder ohne MwSt.). 0 ct: dieser Preis unter null.",
+            "es": "Comparado con el precio configurado (recargo incluido, con o sin IVA). 0 ct: ese precio por debajo de cero."
           },
           "required": true,
           "default": "20",

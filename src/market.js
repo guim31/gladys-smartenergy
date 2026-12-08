@@ -77,6 +77,10 @@ export function createMarket({ fetch = globalThis.fetch, now = () => Date.now() 
     get failing() {
       return failures > 0;
     },
+    /** Failed refreshes in a row. */
+    get failures() {
+      return failures;
+    },
     /** The quarter hours known, VAT included (the energy calendar). */
     get quarters() {
       return quarters;

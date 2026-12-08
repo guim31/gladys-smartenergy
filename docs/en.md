@@ -105,8 +105,9 @@ The integration feeds a price calendar, `smartenergy-smartcontrol` (quarter hour
 price with VAT), and brings a contract template, **smartENERGY smartCONTROL**. On your
 electricity meter in Gladys, create a contract from this template: Gladys then computes the
 cost of your consumption with the price of each hour, plus the handling fee (default
-0.0144 €/kWh) and the monthly base fee (default 2.99 €), both editable. A price you enter in
-the template is not affected by the configuration of the device.
+0.0144 €/kWh) and the monthly base fee (default 2.99 €), both editable. The device settings
+(VAT, surcharge) do not apply to the contract: it uses the calendar price with VAT plus the
+fees of the template.
 
 An hour without a known price (the integration stopped for days) is priced at the fallback
 price of the contract (default 0.30 €/kWh, VAT included, handling fee excluded).
@@ -130,7 +131,8 @@ to 6, 8, 10 or 12. Variables: price of the hour, its rank, start and end time.
 ### The price drops below a threshold
 
 Fires at the start of an hour whose price is below the threshold when the hour before was
-not: once per cheap run. Pick the threshold: 0 ct/kWh (negative prices) to 50 ct/kWh by
+not: once per cheap run. Pick the threshold: 0 ct/kWh (the configured price, surcharge
+included, below zero) to 50 ct/kWh by
 steps of 5. Variables: price of the hour, start time, and the end of the cheap run as far as
 the known prices tell. Unlike a condition on the **Current price** feature, it says how long
 the run lasts, and it works without the device.
@@ -181,6 +183,9 @@ The states are published only when they change, plus a reminder every 6 hours.
   the energy calendar keeps each quarter hour.
 - No login: no consumption from smartENERGY, no personal prices.
 - The triggers look at the current day only: a cheapest run never spans midnight.
+- On the day the clocks go back, 02:00 appears twice in the hours shown.
+- A drop at 00:00 is seen only if the integration was running before midnight (the API
+  serves no past day).
 - Read-only: nothing is controlled by the integration itself.
 - The feature names are set when the device is added; changing the language later does not
   rename them.

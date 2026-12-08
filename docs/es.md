@@ -107,8 +107,8 @@ hora, el precio de la API con IVA), y aporta una plantilla de contrato, **smartE
 smartCONTROL**. En su contador eléctrico en Gladys, cree un contrato a partir de esta
 plantilla: Gladys calcula entonces el coste de su consumo con el precio de cada hora, más la
 tarifa de gestión (0,0144 €/kWh por defecto) y la cuota mensual (2,99 € por defecto), ambas
-modificables. Un precio introducido en la plantilla no depende de la configuración del
-dispositivo.
+modificables. Los ajustes del dispositivo (IVA, recargo) no se aplican al contrato: usa el
+precio con IVA del calendario más las tarifas de la plantilla.
 
 Una hora sin precio conocido (integración detenida varios días) se calcula con el precio de
 reserva del contrato (0,30 €/kWh por defecto, con IVA, sin la tarifa de gestión).
@@ -132,8 +132,8 @@ N: de 1 a 6, 8, 10 o 12. Variables: precio de la hora, su rango, hora de inicio 
 ### El precio baja de un umbral
 
 Se dispara al inicio de una hora cuyo precio está por debajo del umbral cuando la hora
-anterior no lo estaba: una vez por tramo barato. Elija el umbral: de 0 ct/kWh (precios
-negativos) a 50 ct/kWh de 5 en 5. Variables: precio de la hora, hora de inicio y fin del
+anterior no lo estaba: una vez por tramo barato. Elija el umbral: de 0 ct/kWh (el precio
+configurado, recargo incluido, por debajo de cero) a 50 ct/kWh de 5 en 5. Variables: precio de la hora, hora de inicio y fin del
 tramo barato según los precios conocidos. A diferencia de una condición sobre la función
 **Precio actual**, indica cuánto dura el tramo y funciona sin el dispositivo.
 
@@ -188,6 +188,9 @@ Los estados solo se publican cuando cambian, más un recordatorio cada 6 horas.
   media horaria, el calendario de energía conserva cada cuarto de hora.
 - Sin inicio de sesión: ni consumo procedente de smartENERGY, ni precios personales.
 - Los disparadores solo miran el día actual: un tramo más barato nunca cruza la medianoche.
+- El día del cambio a la hora de invierno, las 02:00 aparecen dos veces en las horas mostradas.
+- Una bajada a medianoche solo se detecta si la integración funcionaba antes de medianoche
+  (la API no sirve ningún día pasado).
 - Solo lectura: la integración no controla nada por sí misma.
 - Los nombres de las funciones se fijan al añadir el dispositivo; cambiar el idioma después
   no los renombra.
