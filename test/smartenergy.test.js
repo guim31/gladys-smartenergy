@@ -112,7 +112,14 @@ test('a request that hangs is abandoned after the timeout', async () => {
     new Promise((resolve, reject) => {
       init.signal.addEventListener('abort', () => reject(init.signal.reason));
     });
-  await assert.rejects(fetchPrices({ fetch: hang, timeoutMs: 20 }), {
-    message: 'smartENERGY unreachable (timeout)',
-  });
+  // AbortSignal.timeout does not hold the event loop: keep it alive meanwhile,
+  // or the runner may end the file before the abort fires (seen on Node 22).
+  const keepAlive = setTimeout(() => {}, 5000);
+  try {
+    await assert.rejects(fetchPrices({ fetch: hang, timeoutMs: 20 }), {
+      message: 'smartENERGY unreachable (timeout)',
+    });
+  } finally {
+    clearTimeout(keepAlive);
+  }
 });
