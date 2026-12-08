@@ -16,8 +16,8 @@ its only runtime dependency. It started from the official JavaScript template.
 ```bash
 npm install
 npm test                                  # node --test, the built-in runner
-node --test test/devices.test.js          # one file
-node --test --test-name-pattern "plug"    # tests whose name matches
+node --test test/device.test.js           # one file
+node --test --test-name-pattern "calendar" # tests whose name matches
 npm run lint                              # ESLint
 npm run format:check                      # Prettier, as the CI runs it
 npm run format                            # Prettier, fix in place
@@ -31,18 +31,46 @@ pushing.
 ## Architecture
 
 ```
-index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
-src/scenes.js                     scene action handlers (manifest `scene_actions`)
-src/widgets.js                    dashboard widget handlers (manifest `widgets`)
-src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
-gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+index.js                          SDK wiring only (src/app.js registers the handlers before connect())
+src/app.js                        refresh cycle (container timer, onPoll fallback), states, calendar, scene events, action, widget
+src/smartenergy.js                client of the public price API (apis.smartenergy.at), quarters -> hours
+src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults), handling fee, price formula
+src/market.js                     known prices (answers merged from yesterday on) and refresh policy
+src/calendar.js                   energy calendar fed for the contract template (manifest energy_contracts)
+src/prices.js                     pure computations on hourly slots (current, rank, cheapest window)
+src/device.js                     the device and its states
+src/triggers.js                   scene events of an hour that begins
+src/widget.js                     the "Electricity prices" widget
+src/ledger.js                     hours whose scene events are out, kept in /data
+src/time.js                       the Europe/Vienna market clock
+src/i18n.js                       every user-facing text, en/fr/de/es
+gladys-assistant-integration.json manifest: config, action, triggers, widget, energy_contracts
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys
+test/                             node --test, against the SDK's fake Gladys and a fake API serving the fixtures
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
+
+## smartENERGY
+
+- API: `GET https://apis.smartenergy.at/market/v1/price`, no key, no parameter (`?date=`,
+  `?interval=`, `?tariff=` are ignored, checked 08/12/2026): `{ tariff: "EPEXSPOTAT", unit:
+"ct/kWh", interval: 15, data: [{ date: "2026-12-08T00:00:00+01:00", value: 31.331 }] }`,
+  today from 00:00 Vienna, tomorrow once published (not yet at 10:00). No quota documented;
+  one request an hour, every 15 min from 13:00 while tomorrow is missing.
+- **The value includes the 20 % VAT, not the handling fee** (checked 08/12/2026 at 09:00:
+  aWATTar AT market 31.106 ct, API 37.327 = x 1.2, smartCONTROL page 38.77 = + 1.44). The
+  README of ha_epex_spot (Feb. 2024) says the opposite; its code divides by 1.2, like here.
+  Default surcharge 1.44 ct/kWh with VAT (`surcharge` empty); VAT off divides everything by 1.2.
+- The quarters of an hour are equal (smartCONTROL bills hourly): the device and the triggers
+  use hours (`toHours`, average of complete hours), the calendar keeps quarters
+  (`fifteen_minutes`, the API price with VAT, independent of the device configuration; the
+  template adds `handling_fee` and the `fixed` base fee).
+- The API has no history: the answers are merged in `market.js` (from yesterday 00:00), so
+  the hour before midnight stays known and a drop at 00:00 fires.
+- Fixtures: `at-2026-12-08.json` is a real answer; `at-2026-10-24-to-26.json` is built from the
+  real aWATTar AT prices of those days (x 1.2, four quarters per hour) to cover a DST day and
+  two days, the API itself serving no past day.
+- One device, fixed id `prices:smartcontrol`. Display bounds -1..5 €/kWh (4 € cap x 1.2).
 
 ## Rules
 
@@ -78,8 +106,8 @@ test/                             node --test, against the SDK's fake Gladys (in
   `type: "provider"`: 5.1.0). `test/manifest.test.js` ties the manifest to the
   code (defaults, action, scene and widget handlers): change both sides
   together.
-- **User-facing text** is bilingual (English and French): action messages,
-  manifest texts, and `docs/en.md` / `docs/fr.md`, kept in sync.
+- **User-facing text** is in four languages (en, fr, de, es): action messages,
+  manifest texts, and `docs/*.md`, kept in sync.
 - **Style.** Prettier formats, ESLint catches mistakes. Comments explain why,
   in English. Tests never touch the network.
 
